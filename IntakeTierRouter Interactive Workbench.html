@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntakeTierRouter — 20-Question Diagnostic &amp; Tier 1–4 Workbench</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      --bg-canvas: #090d16;
+      --bg-surface: #111827;
+      --bg-elevated: #182234;
+      --border-subtle: #263349;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-cyan: #22d3ee;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Custom subtle scrollbars for code and inspection panels */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0b101d;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #253248;
+      border-radius: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #354766;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <!-- Top Workbench Header -->
+  <header class="border-b border-slate-800/90 bg-slate-950/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            IntakeTierRouter v1.0
+          </span>
+          <span class="text-xs font-mono text-slate-400">Zero External Runtime Dependencies</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 mt-1">
+          20-Question Diagnostic &amp; Tier 1–4 Caseworker Router
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+          Interactive prototype separating signal distortion and record skew from real market routing.
+        </p>
+      </div>
+
+      <!-- Preset Scenario Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-mono uppercase tracking-wider text-slate-400 mr-1">Presets:</span>
+        <button
+          type="button"
+          data-preset="skewed_grad"
+          class="preset-btn px-3 py-2 rounded-lg text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 transition cursor-pointer"
+        >
+          1. Skewed Grad + Dry Market
+        </button>
+        <button
+          type="button"
+          data-preset="local_match"
+          class="preset-btn px-3 py-2 rounded-lg text-xs font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 transition cursor-pointer"
+        >
+          2. Local Role Match
+        </button>
+        <button
+          type="button"
+          data-preset="civic_scout"
+          class="preset-btn px-3 py-2 rounded-lg text-xs font-medium bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 transition cursor-pointer"
+        >
+          3. Civic Scouting Sprint
+        </button>
+        <button
+          type="button"
+          data-preset="network_deploy"
+          class="preset-btn px-3 py-2 rounded-lg text-xs font-medium bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-500/40 transition cursor-pointer"
+        >
+          4. Cross-Network Deploy
+        </button>
+        <button
+          type="button"
+          id="clear-answers-btn"
+          class="px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+        >
+          Clear All
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Responsive Workbench Grid -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <!-- Left Column: 20 Diagnostic Questions (7 cols on xl) -->
+    <section class="xl:col-span-7 space-y-4">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-slate-100">20-Question Structured Diagnostic</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Toggle booleans, adjust counts, or edit text responses to watch routing and reassessment update live.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 self-start sm:self-auto">
+          <div class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono">
+            Answered: <span id="answered-counter" class="text-cyan-300 font-semibold">0 / 20</span>
+          </div>
+          <button
+            type="button"
+            id="expand-collapse-btn"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+          >
+            Compact View
+          </button>
+        </div>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="questions-container" class="space-y-4"></div>
+    </section>
+
+    <!-- Right Column: Live Routing, Reassessment Guard, JSON Inspector & Standalone JS (5 cols on xl) -->
+    <aside class="xl:col-span-5 space-y-5 xl:sticky xl:top-24">
+      <!-- Tier Routing & Reassessment Card -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Routing Decision</span>
+          <span id="tier-code-badge" class="text-xs font-mono px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 border border-slate-700">
+            TIER_1_PIVOT_OR_STABILIZE
+          </span>
+        </div>
+
+        <div>
+          <h2 id="tier-title" class="text-lg sm:text-xl font-bold text-slate-100">
+            Tier 1: Pivot or Stabilize
+          </h2>
+          <p id="tier-rationale" class="text-sm text-slate-300 mt-1 leading-relaxed">
+            Evaluating intake profile...
+          </p>
+        </div>
+
+        <!-- Game-Theory / Reassessment Guard Box -->
+        <div id="reassessment-panel" class="rounded-xl border p-3.5 transition-colors">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wide">
+              Reassessment / Game-Theory Guard
+            </span>
+            <span id="reassessment-status-pill" class="text-xs font-mono px-2 py-0.5 rounded-full font-medium">
+              STANDBY
+            </span>
+          </div>
+          <p id="reassessment-summary" class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+            Checks whether career-exit pressure coincides with skewed records, unverified labels, missing proof, or external interference.
+          </p>
+          <ul id="reassessment-reasons-list" class="mt-2 space-y-1 text-xs font-mono text-amber-200 list-disc list-inside hidden"></ul>
+        </div>
+
+        <!-- Tier Ladder Reference -->
+        <div class="pt-1">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Tier Escalation Ladder</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div data-tier-box="TIER_1_PIVOT_OR_STABILIZE" class="tier-ladder-item rounded-lg p-2.5 border border-slate-800 bg-slate-950/70">
+              <div class="font-mono font-semibold text-slate-200">Tier 1 · Pivot / Stabilize</div>
+              <div class="text-slate-400 mt-0.5">Recalibrate after reassessment check</div>
+            </div>
+            <div data-tier-box="TIER_2_LOCAL_ROLE_MATCH" class="tier-ladder-item rounded-lg p-2.5 border border-slate-800 bg-slate-950/70">
+              <div class="font-mono font-semibold text-slate-200">Tier 2 · Local Role Match</div>
+              <div class="text-slate-400 mt-0.5">Direct fit for real local openings</div>
+            </div>
+            <div data-tier-box="TIER_3_CIVIC_SCOUTING_MISSION" class="tier-ladder-item rounded-lg p-2.5 border border-slate-800 bg-slate-950/70">
+              <div class="font-mono font-semibold text-slate-200">Tier 3 · Civic Scouting</div>
+              <div class="text-slate-400 mt-0.5">Find &amp; pitch fixable local tech gaps</div>
+            </div>
+            <div data-tier-box="TIER_4_NETWORK_MATCH_RAPID_DEPLOY" class="tier-ladder-item rounded-lg p-2.5 border border-slate-800 bg-slate-950/70">
+              <div class="font-mono font-semibold text-slate-200">Tier 4 · Network Deploy</div>
+              <div class="text-slate-400 mt-0.5">Cross-region match + fast setup</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher: Live JSON Evaluation vs Standalone intakeTierRouter.js -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 px-4 py-2.5 bg-slate-950/80">
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              id="tab-json-btn"
+              class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 cursor-pointer"
+            >
+              Live JSON Output
+            </button>
+            <button
+              type="button"
+              id="tab-js-btn"
+              class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer"
+            >
+              intakeTierRouter.js
+            </button>
+          </div>
+          <button
+            type="button"
+            id="copy-code-btn"
+            class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+          >
+            Copy
+          </button>
+        </div>
+
+        <!-- Inline status feedback banner (no alert()) -->
+        <div id="copy-feedback" class="hidden px-4 py-2 text-xs font-mono bg-emerald-500/15 text-emerald-200 border-b border-emerald-500/30">
+          Copied to clipboard.
+        </div>
+
+        <pre id="inspector-code" class="p-4 text-xs font-mono text-slate-200 overflow-x-auto max-h-[420px] leading-relaxed"></pre>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. Core IntakeTierRouter Logic (20 Questions + Reassessment + Tier 1-4)
+    // =========================================================================
+    const INTAKE_QUESTIONS = [
+      // 1-5: Background, proof of work, and record accuracy
+      {
+        id: "q01_degree_or_training",
+        index: 1,
+        group: "1–5 · Background, Proof & Record Accuracy",
+        type: "boolean",
+        prompt: "What formal training, degree, or self-directed track completed before seeking work?",
+        hint: "True if formal degree, technical program, or structured training track was completed."
+      },
+      {
+        id: "q02_primary_craft",
+        index: 2,
+        group: "1–5 · Background, Proof & Record Accuracy",
+        type: "text",
+        placeholder: "e.g., custom engines, shaders, systems, web, data",
+        prompt: "What is the primary technical craft or specialization?",
+        hint: "Concrete technical domain rather than a generic job-board category."
+      },
+      {
+        id: "q03_tangible_artifacts",
+        index: 3,
+        group: "1–5 · Background, Proof & Record Accuracy",
+        type: "boolean",
+        prompt: "What shipped builds, repos, prototypes, or technical work samples exist right now?",
+        hint: "True when inspectable code, builds, or technical artifacts exist."
+      },
+      {
+        id: "q04_prior_records_accurate",
+        index: 4,
+        group: "1–5 · Background, Proof & Record Accuracy",
+        type: "boolean",
+        prompt: "Do existing agency or school records accurately reflect actual skills and history?",
+        hint: "False if prior files misrepresent capability, context, or outcomes."
+      },
+      {
+        id: "q05_unverified_labels_present",
+        index: 5,
+        group: "1–5 · Background, Proof & Record Accuracy",
+        type: "boolean",
+        prompt: "Are there unverified psych/behavioral labels or third-party assumptions in the file?",
+        hint: "True if pre-existing clinical/behavioral labels or assumptions are clouding intake."
+      },
+
+      // 6-10: Market conditions, interference, and career-change pressure
+      {
+        id: "q06_local_openings_count",
+        index: 6,
+        group: "6–10 · Market, Interference & Capability",
+        type: "number",
+        min: 0,
+        max: 100,
+        prompt: "How many real local openings match this exact technical specialization?",
+        hint: "Count of active local positions matching the candidate's actual technical stack."
+      },
+      {
+        id: "q07_post_grad_extraction",
+        index: 7,
+        group: "6–10 · Market, Interference & Capability",
+        type: "boolean",
+        prompt: "Were time, tuition, or outputs extracted without leaving a clear local job funnel?",
+        hint: "True if education/program extraction left the graduate without real local placement paths."
+      },
+      {
+        id: "q08_career_pivot_pushed",
+        index: 8,
+        group: "6–10 · Market, Interference & Capability",
+        type: "boolean",
+        prompt: "Is someone pushing a full career exit or unrelated entry-level/support track?",
+        hint: "True if caseworker/system pressure is steering toward abandoning the technical field."
+      },
+      {
+        id: "q09_external_interference_suspected",
+        index: 9,
+        group: "6–10 · Market, Interference & Capability",
+        type: "boolean",
+        prompt: "Could bad framing, gatekeeping, or competitive interference be distorting the read?",
+        hint: "Game-theory check: could rivals, gatekeepers, or bad framing manufacture a bad signal?"
+      },
+      {
+        id: "q10_core_skills_intact",
+        index: 10,
+        group: "6–10 · Market, Interference & Capability",
+        type: "boolean",
+        prompt: "Are core technical problem-solving and building abilities still intact?",
+        hint: "True when core engineering/building capability remains functional."
+      },
+
+      // 11-15: Civic scouting viability and local leverage
+      {
+        id: "q11_local_civic_gaps_visible",
+        index: 11,
+        group: "11–15 · Civic Scouting & Local Leverage",
+        type: "boolean",
+        prompt: "Are there observable local civic, municipal, or small-org bottlenecks tech can fix?",
+        hint: "True if town operations, local services, or small orgs have clear technical pain points."
+      },
+      {
+        id: "q12_scouting_sprint_feasible",
+        index: 12,
+        group: "11–15 · Civic Scouting & Local Leverage",
+        type: "boolean",
+        prompt: "Can the person run a short scouting sprint to document a fixable local problem?",
+        hint: "True if a multi-day scouting pass to map concrete local issues and fixes is realistic."
+      },
+      {
+        id: "q13_local_decision_maker_access",
+        index: 13,
+        group: "11–15 · Civic Scouting & Local Leverage",
+        type: "boolean",
+        prompt: "Is there a path to pitch a finding to town leadership, a supervisor, or an operator?",
+        hint: "True if findings can be presented to someone who can authorize a pilot or short role."
+      },
+      {
+        id: "q14_short_term_stipend_or_bridge",
+        index: 14,
+        group: "11–15 · Civic Scouting & Local Leverage",
+        type: "boolean",
+        prompt: "Is short-term bridge support available during a scouting or placement push?",
+        hint: "True if basic bridge/stipend support is available during scouting or transition."
+      },
+      {
+        id: "q15_local_input_history",
+        index: 15,
+        group: "11–15 · Civic Scouting & Local Leverage",
+        type: "boolean",
+        prompt: "Has the person already put meaningful time or work into the local community?",
+        hint: "True if prior local contribution or presence supports investing scouting effort."
+      },
+
+      // 16-20: Mobility, network reach, and rapid deployment readiness
+      {
+        id: "q16_open_to_relocation_or_remote",
+        index: 16,
+        group: "16–20 · Mobility, Network & Rapid Deploy",
+        type: "boolean",
+        prompt: "Is relocating or deploying to another region/hub on the table?",
+        hint: "True if moving to an area with active demand is viable."
+      },
+      {
+        id: "q17_cross_network_reach",
+        index: 17,
+        group: "16–20 · Mobility, Network & Rapid Deploy",
+        type: "boolean",
+        prompt: "Can caseworkers or contacts check openings across neighboring counties, states, or hubs?",
+        hint: "True if cross-jurisdiction coordination can match the person to open demand."
+      },
+      {
+        id: "q18_rapid_setup_needs_clear",
+        index: 18,
+        group: "16–20 · Mobility, Network & Rapid Deploy",
+        type: "boolean",
+        prompt: "Are housing, power/workspace, and gear setup requirements clear for a fast move?",
+        hint: "True if rapid-deployment logistics (housing/workspace/equipment) are well-defined."
+      },
+      {
+        id: "q19_low_overhead_install_possible",
+        index: 19,
+        group: "16–20 · Mobility, Network & Rapid Deploy",
+        type: "boolean",
+        prompt: "Can the person land and become productive quickly without heavy onboarding friction?",
+        hint: "True if they can plug in and deliver value rapidly with minimal setup drag."
+      },
+      {
+        id: "q20_immediate_next_action",
+        index: 20,
+        group: "16–20 · Mobility, Network & Rapid Deploy",
+        type: "text",
+        placeholder: "Single concrete step for the next 48 hours...",
+        prompt: "What is the single concrete action to take in the next 48 hours?",
+        hint: "Specific near-term action rather than a vague open-ended intention."
+      }
+    ];
+
+    function evaluateIntake(answers = {}) {
+      const missingIds = INTAKE_QUESTIONS
+        .filter((q) => answers[q.id] === undefined || answers[q.id] === null || String(answers[q.id]).trim() === "")
+        .map((q) => q.id);
+
+      const localOpenings = Number(answers.q06_local_openings_count ?? 0);
+      const hasArtifacts = Boolean(answers.q03_tangible_artifacts);
+      const skillsIntact = answers.q10_core_skills_intact !== false;
+      const pivotPushed = Boolean(answers.q08_career_pivot_pushed);
+      const interferenceSuspected = Boolean(answers.q09_external_interference_suspected);
+      const unverifiedLabels = Boolean(answers.q05_unverified_labels_present);
+      const recordsInaccurate = answers.q04_prior_records_accurate === false;
+
+      // Game-theory / reassessment guard: flag when a career exit/pivot is pushed
+      // under distorted records, unverified labels, missing proof, or external interference.
+      const reassessmentRequired =
+        pivotPushed && (interferenceSuspected || unverifiedLabels || recordsInaccurate || !hasArtifacts);
+
+      const reassessmentReasons = [];
+      if (reassessmentRequired) {
+        if (recordsInaccurate) {
+          reassessmentReasons.push("Prior records do not match actual skills/history.");
+        }
+        if (unverifiedLabels) {
+          reassessmentReasons.push("Unverified psych/behavioral labels present ahead of placement.");
+        }
+        if (interferenceSuspected) {
+          reassessmentReasons.push("Possible external/competitive distortion—verify signal before career exit.");
+        }
+        if (!hasArtifacts) {
+          reassessmentReasons.push("Work proof not yet surfaced—audit actual builds before calling a dead end.");
+        }
+      }
+
+      let tier;
+      let rationale;
+
+      if (localOpenings > 0 && skillsIntact) {
+        tier = "TIER_2_LOCAL_ROLE_MATCH";
+        rationale = `Detected ${localOpenings} real local opening(s) matching technical stack with core skills intact; route directly to local placement.`;
+      } else if (
+        skillsIntact &&
+        (Boolean(answers.q11_local_civic_gaps_visible) || Boolean(answers.q12_scouting_sprint_feasible))
+      ) {
+        tier = "TIER_3_CIVIC_SCOUTING_MISSION";
+        rationale = "Local job board has no direct match right now, but civic/operational gaps exist for a short scouting-and-pitch sprint.";
+      } else if (
+        skillsIntact &&
+        (Boolean(answers.q16_open_to_relocation_or_remote) || Boolean(answers.q17_cross_network_reach)) &&
+        (hasArtifacts || Boolean(answers.q15_local_input_history))
+      ) {
+        tier = "TIER_4_NETWORK_MATCH_RAPID_DEPLOY";
+        rationale = "Local market is tapped out; coordinate across wider networks and stage low-overhead relocation/setup.";
+      } else {
+        tier = "TIER_1_PIVOT_OR_STABILIZE";
+        rationale = reassessmentRequired
+          ? "Career-pivot pressure is active, but reassessment is required first due to record/label/interference flags."
+          : "No immediate local, civic-scouting, or mobile match with current answers; focus on stabilization and role recalibration.";
+      }
+
+      return {
+        totalQuestions: INTAKE_QUESTIONS.length,
+        answeredCount: INTAKE_QUESTIONS.length - missingIds.length,
+        missingIds,
+        reassessmentRequired,
+        reassessmentReasons,
+        tier,
+        rationale
+      };
+    }
+
+    // =========================================================================
+    // 2. Scenario Presets
+    // =========================================================================
+    const PRESETS = {
+      skewed_grad: {
+        q01_degree_or_training: true,
+        q02_primary_craft: "custom engines, shaders, and systems",
+        q03_tangible_artifacts: true,
+        q04_prior_records_accurate: false,
+        q05_unverified_labels_present: true,
+        q06_local_openings_count: 0,
+        q07_post_grad_extraction: true,
+        q08_career_pivot_pushed: true,
+        q09_external_interference_suspected: true,
+        q10_core_skills_intact: true,
+        q11_local_civic_gaps_visible: true,
+        q12_scouting_sprint_feasible: true,
+        q13_local_decision_maker_access: true,
+        q14_short_term_stipend_or_bridge: false,
+        q15_local_input_history: true,
+        q16_open_to_relocation_or_remote: true,
+        q17_cross_network_reach: true,
+        q18_rapid_setup_needs_clear: true,
+        q19_low_overhead_install_possible: true,
+        q20_immediate_next_action: "Document two fixable local civic/org bottlenecks and draft a concise technical pitch."
+      },
+      local_match: {
+        q01_degree_or_training: true,
+        q02_primary_craft: "systems & backend automation",
+        q03_tangible_artifacts: true,
+        q04_prior_records_accurate: true,
+        q05_unverified_labels_present: false,
+        q06_local_openings_count: 3,
+        q07_post_grad_extraction: false,
+        q08_career_pivot_pushed: false,
+        q09_external_interference_suspected: false,
+        q10_core_skills_intact: true,
+        q11_local_civic_gaps_visible: false,
+        q12_scouting_sprint_feasible: false,
+        q13_local_decision_maker_access: true,
+        q14_short_term_stipend_or_bridge: true,
+        q15_local_input_history: true,
+        q16_open_to_relocation_or_remote: false,
+        q17_cross_network_reach: true,
+        q18_rapid_setup_needs_clear: true,
+        q19_low_overhead_install_possible: true,
+        q20_immediate_next_action: "Submit portfolio artifacts for the 3 local openings and schedule technical screening."
+      },
+      civic_scout: {
+        q01_degree_or_training: true,
+        q02_primary_craft: "data pipelines & internal tooling",
+        q03_tangible_artifacts: true,
+        q04_prior_records_accurate: true,
+        q05_unverified_labels_present: false,
+        q06_local_openings_count: 0,
+        q07_post_grad_extraction: true,
+        q08_career_pivot_pushed: false,
+        q09_external_interference_suspected: false,
+        q10_core_skills_intact: true,
+        q11_local_civic_gaps_visible: true,
+        q12_scouting_sprint_feasible: true,
+        q13_local_decision_maker_access: true,
+        q14_short_term_stipend_or_bridge: true,
+        q15_local_input_history: true,
+        q16_open_to_relocation_or_remote: false,
+        q17_cross_network_reach: false,
+        q18_rapid_setup_needs_clear: true,
+        q19_low_overhead_install_possible: true,
+        q20_immediate_next_action: "Spend 48 hours auditing public/civic workflow bottlenecks and outline a pilot fix."
+      },
+      network_deploy: {
+        q01_degree_or_training: true,
+        q02_primary_craft: "graphics & simulation engineering",
+        q03_tangible_artifacts: true,
+        q04_prior_records_accurate: true,
+        q05_unverified_labels_present: false,
+        q06_local_openings_count: 0,
+        q07_post_grad_extraction: true,
+        q08_career_pivot_pushed: false,
+        q09_external_interference_suspected: false,
+        q10_core_skills_intact: true,
+        q11_local_civic_gaps_visible: false,
+        q12_scouting_sprint_feasible: false,
+        q13_local_decision_maker_access: false,
+        q14_short_term_stipend_or_bridge: false,
+        q15_local_input_history: true,
+        q16_open_to_relocation_or_remote: true,
+        q17_cross_network_reach: true,
+        q18_rapid_setup_needs_clear: true,
+        q19_low_overhead_install_possible: true,
+        q20_immediate_next_action: "Share verified skill brief across partner caseworker network and lock rapid housing/setup checklist."
+      }
+    };
+
+    const TIER_META = {
+      TIER_1_PIVOT_OR_STABILIZE: {
+        label: "Tier 1: Pivot or Stabilize",
+        badgeClass: "bg-rose-500/15 text-rose-200 border-rose-500/40",
+        accentClass: "border-rose-500/50 bg-rose-500/10"
+      },
+      TIER_2_LOCAL_ROLE_MATCH: {
+        label: "Tier 2: Local Role Match",
+        badgeClass: "bg-emerald-500/15 text-emerald-200 border-emerald-500/40",
+        accentClass: "border-emerald-500/50 bg-emerald-500/10"
+      },
+      TIER_3_CIVIC_SCOUTING_MISSION: {
+        label: "Tier 3: Civic Scouting Mission",
+        badgeClass: "bg-cyan-500/15 text-cyan-200 border-cyan-500/40",
+        accentClass: "border-cyan-500/50 bg-cyan-500/10"
+      },
+      TIER_4_NETWORK_MATCH_RAPID_DEPLOY: {
+        label: "Tier 4: Network Match & Rapid Deploy",
+        badgeClass: "bg-indigo-500/15 text-indigo-200 border-indigo-500/40",
+        accentClass: "border-indigo-500/50 bg-indigo-500/10"
+      }
+    };
+
+    const STANDALONE_JS_SOURCE = `// intakeTierRouter.js
+// Zero-dependency 20-question intake + reassessment check + Tier 1-4 routing prototype.
+
+export const INTAKE_QUESTIONS = [
+  // 1-5: Background, proof of work, and record accuracy
+  { id: "q01_degree_or_training", domain: "background", prompt: "What formal training, degree, or self-directed track completed before seeking work?" },
+  { id: "q02_primary_craft", domain: "background", prompt: "What is the primary technical craft or specialization (e.g., graphics, engines, systems, web)?" },
+  { id: "q03_tangible_artifacts", domain: "proof", prompt: "What shipped builds, repos, prototypes, or technical work samples exist right now?" },
+  { id: "q04_prior_records_accurate", domain: "records", prompt: "Do existing agency or school records accurately reflect actual skills and history?" },
+  { id: "q05_unverified_labels_present", domain: "records", prompt: "Are there unverified psych/behavioral labels or third-party assumptions in the file?" },
+
+  // 6-10: Market conditions, interference, and career-change pressure
+  { id: "q06_local_openings_count", domain: "market", prompt: "How many real local openings match this exact technical specialization?" },
+  { id: "q07_post_grad_extraction", domain: "market", prompt: "Were time, tuition, or outputs extracted without leaving a clear local job funnel?" },
+  { id: "q08_career_pivot_pushed", domain: "pressure", prompt: "Is someone pushing a full career exit or unrelated entry-level/support track?" },
+  { id: "q09_external_interference_suspected", domain: "adversarial", prompt: "Could bad framing, gatekeeping, or competitive interference be distorting the read?" },
+  { id: "q10_core_skills_intact", domain: "capability", prompt: "Are core technical problem-solving and building abilities still intact?" },
+
+  // 11-15: Civic scouting viability and local leverage
+  { id: "q11_local_civic_gaps_visible", domain: "civic", prompt: "Are there observable local civic, municipal, or small-org bottlenecks tech can fix?" },
+  { id: "q12_scouting_sprint_feasible", domain: "civic", prompt: "Can the person run a short scouting sprint to document a fixable local problem?" },
+  { id: "q13_local_decision_maker_access", domain: "civic", prompt: "Is there a path to pitch a finding to town leadership, a supervisor, or an operator?" },
+  { id: "q14_short_term_stipend_or_bridge", domain: "stability", prompt: "Is short-term bridge support available during a scouting or placement push?" },
+  { id: "q15_local_input_history", domain: "civic", prompt: "Has the person already put meaningful time or work into the local community?" },
+
+  // 16-20: Mobility, network reach, and rapid deployment readiness
+  { id: "q16_open_to_relocation_or_remote", domain: "mobility", prompt: "Is relocating or deploying to another region/hub on the table?" },
+  { id: "q17_cross_network_reach", domain: "network", prompt: "Can caseworkers or contacts check openings across neighboring counties, states, or hubs?" },
+  { id: "q18_rapid_setup_needs_clear", domain: "deployment", prompt: "Are housing, power/workspace, and gear setup requirements clear for a fast move?" },
+  { id: "q19_low_overhead_install_possible", domain: "deployment", prompt: "Can the person land and become productive quickly without heavy onboarding friction?" },
+  { id: "q20_immediate_next_action", domain: "execution", prompt: "What is the single concrete action to take in the next 48 hours?" }
+];
+
+export function evaluateIntake(answers = {}) {
+  const missingIds = INTAKE_QUESTIONS
+    .filter((q) => answers[q.id] === undefined || answers[q.id] === null || answers[q.id] === "")
+    .map((q) => q.id);
+
+  const localOpenings = Number(answers.q06_local_openings_count ?? 0);
+  const hasArtifacts = Boolean(answers.q03_tangible_artifacts);
+  const skillsIntact = answers.q10_core_skills_intact !== false;
+  const pivotPushed = Boolean(answers.q08_career_pivot_pushed);
+  const interferenceSuspected = Boolean(answers.q09_external_interference_suspected);
+  const unverifiedLabels = Boolean(answers.q05_unverified_labels_present);
+  const recordsInaccurate = answers.q04_prior_records_accurate === false;
+
+  const reassessmentRequired =
+    pivotPushed && (interferenceSuspected || unverifiedLabels || recordsInaccurate || !hasArtifacts);
+
+  const reassessmentReasons = [];
+  if (reassessmentRequired) {
+    if (recordsInaccurate) reassessmentReasons.push("Prior records do not match actual skills/history.");
+    if (unverifiedLabels) reassessmentReasons.push("Unverified psych/behavioral framing present ahead of placement.");
+    if (interferenceSuspected) reassessmentReasons.push("Possible external/competitive distortion—verify signal before career exit.");
+    if (!hasArtifacts) reassessmentReasons.push("Work proof not yet surfaced—audit actual builds before calling a dead end.");
+  }
+
+  let tier;
+  let rationale;
+
+  if (localOpenings > 0 && skillsIntact) {
+    tier = "TIER_2_LOCAL_ROLE_MATCH";
+    rationale = \`Detected \${localOpenings} local opening(s) with intact core skills; prioritize direct matching.\`;
+  } else if (
+    skillsIntact &&
+    (answers.q11_local_civic_gaps_visible || answers.q12_scouting_sprint_feasible)
+  ) {
+    tier = "TIER_3_CIVIC_SCOUTING_MISSION";
+    rationale = "Local job board is dry, but civic/operational problems exist for a short scouting-and-pitch sprint.";
+  } else if (
+    skillsIntact &&
+    (answers.q16_open_to_relocation_or_remote || answers.q17_cross_network_reach) &&
+    (hasArtifacts || answers.q15_local_input_history)
+  ) {
+    tier = "TIER_4_NETWORK_MATCH_RAPID_DEPLOY";
+    rationale = "Local demand is tapped out; route across wider networks and stage low-overhead relocation/setup.";
+  } else {
+    tier = "TIER_1_PIVOT_OR_STABILIZE";
+    rationale = reassessmentRequired
+      ? "Career-pivot pressure detected, but reassessment is required first due to signal/record flags."
+      : "No immediate local or mobile match with current inputs; focus on stabilization and skill/role recalibration.";
+  }
+
+  return {
+    totalQuestions: INTAKE_QUESTIONS.length,
+    answeredCount: INTAKE_QUESTIONS.length - missingIds.length,
+    missingIds,
+    reassessmentRequired,
+    reassessmentReasons,
+    tier,
+    rationale
+  };
+}`;
+
+    // =========================================================================
+    // 3. Interactive Workbench State & Rendering
+    // =========================================================================
+    let state = {
+      answers: { ...PRESETS.skewed_grad },
+      activePreset: "skewed_grad",
+      inspectorTab: "json", // "json" | "js"
+      compactHints: false
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questions-container");
+      const groups = [];
+      const groupMap = new Map();
+
+      for (const q of INTAKE_QUESTIONS) {
+        if (!groupMap.has(q.group)) {
+          const entry = { group: q.group, items: [] };
+          groupMap.set(q.group, entry);
+          groups.push(entry);
+        }
+        groupMap.get(q.group).items.push(q);
+      }
+
+      container.innerHTML = groups.map((grp) => {
+        const cardsHtml = grp.items.map((q) => {
+          const val = state.answers[q.id];
+          let controlHtml = "";
+
+          if (q.type === "boolean") {
+            const isTrue = val === true;
+            const isFalse = val === false;
+            controlHtml = `
+              <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800 shrink-0">
+                <button
+                  type="button"
+                  data-qid="${q.id}"
+                  data-val="true"
+                  class="bool-btn px-3 py-1.5 rounded-md text-xs font-mono font-medium transition cursor-pointer ${
+                    isTrue
+                      ? "bg-emerald-500/20 text-emerald-200 border border-emerald-500/50"
+                      : "text-slate-400 hover:text-slate-200 border border-transparent"
+                  }"
+                >
+                  True
+                </button>
+                <button
+                  type="button"
+                  data-qid="${q.id}"
+                  data-val="false"
+                  class="bool-btn px-3 py-1.5 rounded-md text-xs font-mono font-medium transition cursor-pointer ${
+                    isFalse
+                      ? "bg-rose-500/20 text-rose-200 border border-rose-500/50"
+                      : "text-slate-400 hover:text-slate-200 border border-transparent"
+                  }"
+                >
+                  False
+                </button>
+              </div>
+            `;
+          } else if (q.type === "number") {
+            const numVal = val === undefined || val === null || val === "" ? "" : Number(val);
+            controlHtml = `
+              <div class="flex items-center gap-2 shrink-0">
+                <input
+                  type="number"
+                  min="${q.min ?? 0}"
+                  max="${q.max ?? 999}"
+                  data-qid="${q.id}"
+                  value="${escapeHtml(numVal)}"
+                  placeholder="0"
+                  class="num-input w-24 px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-950 text-slate-100 border border-slate-700 focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+            `;
+          } else {
+            controlHtml = `
+              <input
+                type="text"
+                data-qid="${q.id}"
+                value="${escapeHtml(val ?? "")}"
+                placeholder="${escapeHtml(q.placeholder || "")}"
+                class="txt-input w-full mt-2.5 px-3 py-2 rounded-lg text-xs font-mono bg-slate-950 text-slate-100 border border-slate-700 focus:outline-none focus:border-cyan-400"
+              />
+            `;
+          }
+
+          return `
+            <div class="p-3.5 sm:p-4 rounded-xl bg-slate-950/75 border border-slate-800/90 hover:border-slate-700 transition">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div class="space-y-1 min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-mono font-semibold text-cyan-400">Q${String(q.index).padStart(2, "0")}</span>
+                    <span class="text-xs font-mono text-slate-500 truncate">${q.id}</span>
+                  </div>
+                  <p class="text-sm font-medium text-slate-100 leading-snug">${escapeHtml(q.prompt)}</p>
+                  ${
+                    state.compactHints
+                      ? ""
+                      : `<p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(q.hint)}</p>`
+                  }
+                </div>
+                ${q.type !== "text" ? controlHtml : ""}
+              </div>
+              ${q.type === "text" ? controlHtml : ""}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold">${escapeHtml(grp.group)}</h3>
+            <div class="space-y-2.5">${cardsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      bindQuestionEvents();
+    }
+
+    function bindQuestionEvents() {
+      document.querySelectorAll(".bool-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qid = btn.getAttribute("data-qid");
+          const nextVal = btn.getAttribute("data-val") === "true";
+          state.activePreset = null;
+          if (state.answers[qid] === nextVal) {
+            delete state.answers[qid];
+          } else {
+            state.answers[qid] = nextVal;
+          }
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll(".num-input").forEach((input) => {
+        input.addEventListener("input", () => {
+          const qid = input.getAttribute("data-qid");
+          state.activePreset = null;
+          if (input.value === "") {
+            delete state.answers[qid];
+          } else {
+            const parsed = Number(input.value);
+            state.answers[qid] = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
+          }
+          updateDecisionAndInspector();
+        });
+      });
+
+      document.querySelectorAll(".txt-input").forEach((input) => {
+        input.addEventListener("input", () => {
+          const qid = input.getAttribute("data-qid");
+          state.activePreset = null;
+          if (input.value.trim() === "") {
+            delete state.answers[qid];
+          } else {
+            state.answers[qid] = input.value;
+          }
+          updateDecisionAndInspector();
+        });
+      });
+    }
+
+    function updateDecisionAndInspector() {
+      const evaluation = evaluateIntake(state.answers);
+
+      // Update answered counter
+      document.getElementById("answered-counter").textContent =
+        `${evaluation.answeredCount} / ${evaluation.totalQuestions}`;
+
+      // Update tier display
+      const meta = TIER_META[evaluation.tier] || TIER_META.TIER_1_PIVOT_OR_STABILIZE;
+      const badge = document.getElementById("tier-code-badge");
+      badge.textContent = evaluation.tier;
+      badge.className = `text-xs font-mono px-2.5 py-1 rounded-md border ${meta.badgeClass}`;
+
+      document.getElementById("tier-title").textContent = meta.label;
+      document.getElementById("tier-rationale").textContent = evaluation.rationale;
+
+      // Highlight active tier in ladder
+      document.querySelectorAll(".tier-ladder-item").forEach((item) => {
+        const isCurrent = item.getAttribute("data-tier-box") === evaluation.tier;
+        item.className = `tier-ladder-item rounded-lg p-2.5 border transition ${
+          isCurrent
+            ? meta.accentClass
+            : "border-slate-800 bg-slate-950/70 opacity-75"
+        }`;
+      });
+
+      // Update reassessment guard panel
+      const panel = document.getElementById("reassessment-panel");
+      const pill = document.getElementById("reassessment-status-pill");
+      const summary = document.getElementById("reassessment-summary");
+      const list = document.getElementById("reassessment-reasons-list");
+
+      if (evaluation.reassessmentRequired) {
+        panel.className = "rounded-xl border border-amber-500/50 bg-amber-500/10 p-3.5 transition-colors";
+        pill.className = "text-xs font-mono px-2 py-0.5 rounded-full font-semibold bg-amber-500/25 text-amber-200 border border-amber-400/40";
+        pill.textContent = "REASSESSMENT REQUIRED";
+        summary.textContent =
+          "Career-pivot pressure is flagged alongside distorted records, unverified labels, missing proof, or external interference. Hold a forced career exit until audited.";
+        list.classList.remove("hidden");
+        list.innerHTML = evaluation.reassessmentReasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("");
+      } else {
+        panel.className = "rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 transition-colors";
+        pill.className = "text-xs font-mono px-2 py-0.5 rounded-full font-medium bg-slate-800 text-slate-300 border border-slate-700";
+        pill.textContent = "CLEAR / NOT TRIGGERED";
+        summary.textContent =
+          "No active career-exit distortion flag triggered under current inputs.";
+        list.classList.add("hidden");
+        list.innerHTML = "";
+      }
+
+      // Highlight active preset button
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-preset") === state.activePreset;
+        btn.classList.toggle("ring-2", active);
+        btn.classList.toggle("ring-cyan-400/80", active);
+      });
+
+      // Update code/JSON inspector
+      const codeEl = document.getElementById("inspector-code");
+      const tabJsonBtn = document.getElementById("tab-json-btn");
+      const tabJsBtn = document.getElementById("tab-js-btn");
+
+      if (state.inspectorTab === "json") {
+        tabJsonBtn.className = "px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 cursor-pointer";
+        tabJsBtn.className = "px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer";
+        codeEl.textContent = JSON.stringify(
+          {
+            evaluation,
+            answers: state.answers
+          },
+          null,
+          2
+        );
+      } else {
+        tabJsBtn.className = "px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 cursor-pointer";
+        tabJsonBtn.className = "px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer";
+        codeEl.textContent = STANDALONE_JS_SOURCE;
+      }
+    }
+
+    function updateUI() {
+      renderQuestions();
+      updateDecisionAndInspector();
+    }
+
+    // =========================================================================
+    // 4. Global Controls & Clipboard Helper
+    // =========================================================================
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-preset");
+        if (PRESETS[key]) {
+          state.answers = { ...PRESETS[key] };
+          state.activePreset = key;
+          updateUI();
+        }
+      });
+    });
+
+    document.getElementById("clear-answers-btn").addEventListener("click", () => {
+      state.answers = {};
+      state.activePreset = null;
+      updateUI();
+    });
+
+    document.getElementById("expand-collapse-btn").addEventListener("click", (e) => {
+      state.compactHints = !state.compactHints;
+      e.currentTarget.textContent = state.compactHints ? "Show Hints" : "Compact View";
+      renderQuestions();
+    });
+
+    document.getElementById("tab-json-btn").addEventListener("click", () => {
+      state.inspectorTab = "json";
+      updateDecisionAndInspector();
+    });
+
+    document.getElementById("tab-js-btn").addEventListener("click", () => {
+      state.inspectorTab = "js";
+      updateDecisionAndInspector();
+    });
+
+    document.getElementById("copy-code-btn").addEventListener("click", () => {
+      const content = document.getElementById("inspector-code").textContent || "";
+      const feedback = document.getElementById("copy-feedback");
+
+      const showBanner = (msg) => {
+        feedback.textContent = msg;
+        feedback.classList.remove("hidden");
+        setTimeout(() => {
+          feedback.classList.add("hidden");
+        }, 2000);
+      };
+
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = content;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "absolute";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        showBanner(ok ? "Copied to clipboard." : "Selection ready; copy manually if restricted.");
+      } catch (_err) {
+        showBanner("Clipboard blocked in this context; copy directly from panel.");
+      }
+    });
+
+    // Expose helper on globalThis for inspection
+    globalThis.IntakeTierRouter = {
+      INTAKE_QUESTIONS,
+      evaluateIntake,
+      PRESETS
+    };
+
+    // Initial render
+    updateUI();
+  </script>
+</body>
+</html>
