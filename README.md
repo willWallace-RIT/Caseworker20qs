@@ -5,3 +5,5 @@ this is also a point/counterpoint to veiling defensively against Titanic like wo
 with altruistic default in transparency for argument.
 
 [the technical offload proposal demo is here](https://github.com/willWallace-RIT/WorkerBeeModule)
+
+[ITCH.IO DEMO](https://linkowski.itch.io/social-service-caseworker-20-qs)
